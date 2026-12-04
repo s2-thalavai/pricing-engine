@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/001-schema.sql
+  - include:
+      file: db/changelog/002-functions.sql
+  - include:
+      file: db/changelog/003-reference-data.sql
+  - include:
+      file: db/changelog/004-sample-data.sql

@@ -1,0 +1,44 @@
+# Local stack: PostgreSQL 16 + Pricing Engine API + Pricing Console.
+#   docker compose up --build          → console on http://localhost:3000, API on http://localhost:8080
+#   docker compose --profile kafka up  → also starts Redpanda (Kafka API) and publishes events to it
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pricing
+      POSTGRES_USER: pricing
+      POSTGRES_PASSWORD: pricing
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pricing -d pricing"]
+      interval: 5s
+      retries: 20
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  backend:
+    build: ./backend
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/pricing
+      DB_USER: pricing
+      DB_PASSWORD: pricing
+      PRICING_KAFKA_ENABLED: ${PRICING_KAFKA_ENABLED:-false}
+      KAFKA_BOOTSTRAP: redpanda:9092
+      PRICING_CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+    ports: ["8080:8080"]
+
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    ports: ["3000:80"]
+
+  redpanda:
+    profiles: [kafka]
+    image: redpandadata/redpanda:v24.2.7
+    command: ["redpanda", "start", "--overprovisioned", "--smp", "1", "--memory", "512M", "--node-id", "0",
+              "--kafka-addr", "PLAINTEXT://0.0.0.0:9092", "--advertise-kafka-addr", "PLAINTEXT://redpanda:9092"]
+    ports: ["9092:9092"]
+
+volumes:
+  pgdata:

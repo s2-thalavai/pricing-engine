@@ -1,0 +1,5 @@
+price_list_code,sku,uom,amount,effective_from,effective_to,tier_min_qty_1,tier_amount_1,tier_min_qty_2,tier_amount_2,tier_mode
+IN-STORE-SOUTH,100112,EA,279.00,2027-01-01T00:00:00+05:30,,,,,,
+IN-STORE-SOUTH,100245,EA,519.00,2027-01-01T00:00:00+05:30,,,,,,
+IN-B2B-LIST,100245,EA,519.00,2027-01-01T00:00:00+05:30,,10,489.00,50,469.00,VOLUME
+IN-STORE-SOUTH,100310,EA,1359.00,2027-01-01T00:00:00+05:30,,,,,,

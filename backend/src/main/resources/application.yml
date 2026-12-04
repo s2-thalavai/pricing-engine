@@ -1,0 +1,64 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: pricing-engine
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/pricing}
+    username: ${DB_USER:pricing}
+    password: ${DB_PASSWORD:pricing}
+    hikari:
+      maximum-pool-size: 20
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    contexts: ${LIQUIBASE_CONTEXTS:schema,reference,sample}
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 25MB
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+  mvc:
+    async:
+      request-timeout: -1
+
+pricing:
+  business-zone: Asia/Kolkata
+  dev-auth: true                     # X-User header auth for local runs; replace with OAuth2 resource server in prod
+  cors-origins: http://localhost:5173
+  scheduler:
+    activation-interval-ms: 15000     # FR-060 granularity is 1 minute; 15 s keeps demos snappy
+    outbox-interval-ms: 2000
+  kafka:
+    enabled: ${PRICING_KAFKA_ENABLED:false}   # when false, events are logged instead of sent
+  simulation:
+    cell-delay-ms: 60                 # artificial per-cell delay so SSE progress is visible on the tiny sample data set
+  demo-seed: true                     # creates a sample SUBMITTED change request on first start
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.retail.pricing: INFO
